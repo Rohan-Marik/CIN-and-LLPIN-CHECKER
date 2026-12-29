@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIN &amp; LLPIN Checker — Decode Indian Company Identifiers</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 3 7v5c0 5.25 3.84 9.74 9 11 5.16-1.26 9-5.75 9-11V7l-9-5Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>CIN &amp; LLPIN Checker</h1>
+          <p class="subtitle">Validate &amp; decode Indian Corporate Identity Numbers and LLPINs in bulk</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill-note">
+          <span class="status-dot" aria-hidden="true"></span>
+          100% client-side &middot; Offline ready
+        </span>
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-strip" aria-label="Overview">
+      <div class="hero-badge">MCA Format Decoder</div>
+      <p class="hero-text">
+        Paste any mix of <strong>21-character CINs</strong> and <strong>LLPINs</strong> (one per line) to instantly check validity, pinpoint exact errors, and decode entity type, listing status, state, incorporation year, and company classification.
+      </p>
+    </section>
+
+    <section class="card input-card" aria-labelledby="input-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="input-heading">Paste CINs or LLPINs</h2>
+          <p class="hint">One identifier per line. Blank lines are skipped; lowercase and extra spaces are normalized automatically.</p>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn btn-ghost" id="btn-samples">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6M8 13h8M8 17h5"/>
+            </svg>
+            Load samples
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-clear">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+            </svg>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <label for="identifier-input" class="sr-only">List of CINs and LLPINs, one per line</label>
+      <div class="textarea-shell">
+        <textarea
+          id="identifier-input"
+          class="code-input"
+          rows="7"
+          spellcheck="false"
+          placeholder="L17110MH1973PLC019786&#10;U72200KA2018PTC114321&#10;AAA-1234&#10;U74999DL2020OPC365123"
+        ></textarea>
+      </div>
+
+      <div class="input-footer">
+        <span class="hint" id="line-counter">0 lines ready &middot; Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to check</span>
+        <button type="button" class="btn btn-primary" id="btn-check">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          Check identifiers
+        </button>
+      </div>
+    </section>
+
+    <section id="results-section" class="results-section hidden" aria-live="polite">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card stat-total">
+          <span class="stat-label">Total Checked</span>
+          <span class="stat-value" id="stat-total">0</span>
+        </div>
+        <div class="stat-card stat-valid">
+          <span class="stat-label">Valid</span>
+          <span class="stat-value" id="stat-valid">0</span>
+        </div>
+        <div class="stat-card stat-invalid">
+          <span class="stat-label">Invalid</span>
+          <span class="stat-value" id="stat-invalid">0</span>
+        </div>
+        <div class="stat-card stat-company">
+          <span class="stat-label">Companies (CIN)</span>
+          <span class="stat-value" id="stat-companies">0</span>
+        </div>
+        <div class="stat-card stat-llp">
+          <span class="stat-label">LLPs (LLPIN)</span>
+          <span class="stat-value" id="stat-llps">0</span>
+        </div>
+      </div>
+
+      <div class="card results-card">
+        <div class="results-toolbar">
+          <div class="filter-group" role="tablist" aria-label="Filter results">
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="valid">Valid</button>
+            <button type="button" class="filter-btn" data-filter="invalid">Invalid</button>
+            <button type="button" class="filter-btn" data-filter="company">Companies</button>
+            <button type="button" class="filter-btn" data-filter="llp">LLPs</button>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-ghost" id="btn-copy-tsv">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copy table
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-export-csv">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th class="col-id">Identifier</th>
+                <th class="col-status">Status</th>
+                <th class="col-entity">Entity</th>
+                <th class="col-listing">Listing</th>
+                <th class="col-state">State / UT</th>
+                <th class="col-year">Year</th>
+                <th class="col-type">Company Type</th>
+                <th class="col-notes">Details / What&apos;s Wrong</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+        <p class="table-empty hidden" id="table-empty">No entries match the selected filter.</p>
+      </div>
+    </section>
+
+    <section class="card reference-card" aria-labelledby="ref-heading">
+      <details open>
+        <summary id="ref-heading">
+          <span class="summary-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4M12 8h.01"/>
+            </svg>
+            How CIN &amp; LLPIN formats work
+          </span>
+        </summary>
+        <div class="ref-body">
+          <div class="ref-block">
+            <h3>CIN &mdash; 21 characters</h3>
+            <p class="mono example-cin" aria-label="Example CIN broken into 6 segments">
+              <span class="seg seg-listing">L</span><span class="seg seg-nic">17110</span><span class="seg seg-state">MH</span><span class="seg seg-year">1973</span><span class="seg seg-type">PLC</span><span class="seg seg-serial">019786</span>
+            </p>
+            <ul class="ref-list">
+              <li><span class="dot seg-listing-bg"></span><span><strong>Char 1</strong> &mdash; Listing status: <code>L</code> (Listed) or <code>U</code> (Unlisted)</span></li>
+              <li><span class="dot seg-nic-bg"></span><span><strong>Chars 2&ndash;6</strong> &mdash; 5-digit NIC industry code</span></li>
+              <li><span class="dot seg-state-bg"></span><span><strong>Chars 7&ndash;8</strong> &mdash; 2-letter MCA state / UT code (e.g. <code>MH</code>, <code>DL</code>, <code>KA</code>, <code>TS</code>, <code>TG</code>, <code>UT</code>, <code>UR</code>, <code>CT</code>)</span></li>
+              <li><span class="dot seg-year-bg"></span><span><strong>Chars 9&ndash;12</strong> &mdash; 4-digit year of incorporation</span></li>
+              <li><span class="dot seg-type-bg"></span><span><strong>Chars 13&ndash;15</strong> &mdash; Company type: <code>PLC</code>, <code>PTC</code>, <code>OPC</code>, <code>GOI</code>, <code>SGC</code>, <code>FTC</code>, <code>NPL</code>, <code>NPF</code>, <code>GAP</code>, <code>GAT</code>, <code>ULL</code>, <code>ULT</code></span></li>
+              <li><span class="dot seg-serial-bg"></span><span><strong>Chars 16&ndash;21</strong> &mdash; 6-digit unique ROC registration number</span></li>
+            </ul>
+          </div>
+          <div class="ref-block">
+            <h3>LLPIN &mdash; 8 characters (<code>AAA-1234</code>)</h3>
+            <p class="mono example-cin" aria-label="Example LLPIN broken into prefix, hyphen, and digits">
+              <span class="seg seg-listing">AAA</span><span class="seg seg-dash">-</span><span class="seg seg-serial">1234</span>
+            </p>
+            <p class="hint ref-desc">
+              Issued by the Ministry of Corporate Affairs (MCA) to Limited Liability Partnerships.
+              Consists of 3 uppercase letters, a hyphen, and 4 digits. Unlike a CIN, an LLPIN does not encode listing status, state, year, or industry.
+            </p>
+            <div class="tip-box">
+              <strong>Pro tip:</strong> Click any identifier badge in the results table to copy it instantly.
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <p>Format &amp; code verification based on Ministry of Corporate Affairs (MCA) CIN/LLPIN structure. Does not query live MCA master data.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
